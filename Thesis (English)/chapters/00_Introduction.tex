@@ -1,0 +1,103 @@
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+
+The last century witnessed significant
+developments across various areas of mathematics,
+including its very foundations. Among these areas,
+algebraic topology emerged as a central
+field of research, motivating the
+introduction of category theory
+and providing new algebraic tools. \smallskip
+
+Historically, algebraic topology served as a
+point of contact between combinatorics
+and topology, and was initially
+referred to as \emph{combinatorial topology}.
+An early idea in this subject was
+to find invariants of topological
+spaces by investigating their decomposition
+into simpler building blocks called \emph{simplices}.
+These building blocks could then be organized
+into a discrete, combinatorial structure. \smallskip
+
+Over time, this combinatorial viewpoint
+gradually faded in favor of pure and more abstract
+algebraic structures.
+Consequently, the modern name of the field was adopted. \smallskip
+
+Nevertheless, the combinatorial approach
+remains highly relevant in modern topology.
+Indeed, it is possible not only to reduce topological
+spaces to discrete structures, but also to
+translate discrete problems into topological ones.
+A prime example of this interaction is
+\emph{poset topology}, a theory that
+merges order theory with topology,
+pioneered by Anders Bj\"{o}rner
+and Michelle L. Wachs
+\cite{bjorner1980shellable, bjorner1997shellable2, wachs2006posettopology}. \smallskip
+
+The purpose of this thesis is to provide
+an introduction to these concepts, treating them first
+separately, and then exploring the deep
+translations between topology and order theory. \smallskip
+
+After reviewing the necessary prerequisites
+in Chapter~\ref{ch:Preliminaries}, we formally define
+\emph{simplicial complexes} in Chapter~\ref{ch:Simplicial Complexes}.
+Here, we highlight the relationship between
+the geometric intuition and the discrete
+data formalized as an \emph{abstract}
+simplicial complex. \smallskip
+
+In Chapter~\ref{ch:Simplicial Homology},
+we introduce one of the earliest
+algebraic invariants for topological
+spaces that admit a decomposition
+into simplices, namely \emph{homology modules}.
+We construct these modules starting
+from the notions of boundary and
+orientation of a simplicial complex.
+Intuitively, the $n$-th homology module
+encodes the $n$-dimensional holes in a space.
+We then state the fundamental result establishing that
+homology modules are homotopy invariants.
+Additionally, we provide a characterization
+of the homologies of a wedge of spheres. \smallskip
+
+In Chapter~\ref{ch:Order Complexes and Posets},
+we present the notion of \emph{order complexes},
+which allows us to transform partially
+ordered sets into simplicial complexes,
+alongside the notion of \emph{face posets},
+which performs the inverse operation.
+We then show that the order complex of
+the face poset is homeomorphic to the
+space defined by the original complex.
+Our presentation of these topics
+mainly follows the approach of
+Wachs~\cite[Chapter 1]{wachs2006posettopology}. \smallskip
+
+In Chapter~\ref{ch:Shellable Complexes and Edge-Lexicographic Shellability},
+we finally study a major application of these translations:
+the theory of \emph{shellability},
+which formalizes the idea of gluing
+simplicial complexes together nicely.
+This part is based on the theory
+developed in \cite[Chapter 3]{wachs2006posettopology}.
+We state and prove the theorem by
+Bj\"{o}rner and Wachs as in \cite[Theorem~4.1]{bjorner1996shellable},
+which establishes that a shellable simplicial complex
+has the homotopy type of a wedge of spheres.
+
+We then introduce edge-labelings
+and EL-shellability for posets. These tools provide a
+computational method to prove shellability
+using partially ordered sets and order complexes.
+The original contribution of this text
+lies in its presentation path: our goal is
+to unify all the objects and concepts
+introduced in the previous chapters
+into a single concluding framework,
+showing how an EL-shellable poset
+ultimately yields a shellable order complex.

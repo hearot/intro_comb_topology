@@ -1,0 +1,60 @@
+\begingroup
+% Increase tolerance for a
+% small vertical overrun, only
+% in this group
+\setlength{\vfuzz}{30pt}
+
+\advance\vsize by 2.5cm % Advance page height
+\advance\voffset by -1.5cm % Shift top margin
+
+\begin{titlingpage}
+  \advance\hsize by 2.7cm % Advance page height
+  \advance\hoffset by -1.35cm % Shift top margin
+
+  \calccentering{\unitlength}
+  \begin{adjustwidth*}
+    {\unitlength}{-\unitlength}
+
+    \thispagestyle{empty}
+    \begin{center}
+      %\hspace{0.1cm}
+      \includegraphics[width=3.8cm]{assets/logo_unipi.eps}
+      \vspace{0.8cm}
+
+      \large \textsc{\Large Università di Pisa\\}
+      \vspace{0.5cm}
+      \textsc{\Large{Facoltà di Matematica}}\\
+
+      \vspace{1.25cm}
+
+      {\LARGE\textbf{
+          An Introduction to Combinatorial \\[0.15cm]
+          Topology through Simplices, \\[0.3cm]
+          Order Complexes and Shellability
+        }} \\[2.25cm]
+
+      \textsc{Tesi di Laurea Triennale \\[0.2cm] in Matematica}\\
+      \vspace{2.75cm}
+
+      \begin{center}
+        \makebox[\textwidth]{
+          \begin{tabular}{l p{5.3cm} r}
+            \textsc{{\LARGE Candidato}}               &  & \textsc{{\LARGE Relatore}}                \\
+            \textbf{{\small Gabriel Antonio Videtta}} &  & \textbf{{\small Prof. Michele D'Adderio}} \\
+                                                      &  & {\small Università di Pisa}               \\
+          \end{tabular}}
+      \end{center}
+
+      \vspace{1.75cm}
+
+      \textsc{Anno Accademico 2025 - 2026}\\[0.2cm]
+    \end{center}
+  \end{adjustwidth*}
+
+  \advance\hsize by -2.7cm % Advance page height
+  \advance\hoffset by 1.35cm % Shift top margin
+\end{titlingpage}
+
+\advance\vsize by -2.5cm % Return old margings and page height
+\advance\voffset by 1.5cm % Return old margings and page height
+\endgroup

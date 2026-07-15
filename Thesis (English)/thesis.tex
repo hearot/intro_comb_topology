@@ -1,0 +1,86 @@
+\documentclass[11pt, oneside]{memoir}
+
+\chapterstyle{veelo}
+
+% Include Packages
+% \usepackage[italian]{babel}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage[utf8]{inputenc}
+\usepackage{mathrsfs}
+\usepackage{mathtools}
+\usepackage{array}
+\usepackage{rotating}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{marvosym}
+\usepackage{microtype}
+
+\usepackage{tikz}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{calc}
+
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usepackage{style/commands}
+\usepackage{style/quiver}
+
+\counterwithin{figure}{chapter}
+\numberwithin{equation}{chapter}
+
+\settocdepth{subsection} % include subsections in ToC
+
+\setlength{\cftsectionindent}{1.5em}
+\setlength{\cftsubsectionindent}{5em}
+
+\setlength\extrarowheight{3pt}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{0.5in}
+
+\setlength{\headheight}{28pt}
+
+\checkandfixthelayout
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks,
+  citecolor=black,
+  %filecolor=black,
+  linkcolor=black,
+  urlcolor=black,
+  hypertexnames=false
+}
+
+\begin{document}
+
+\frontmatter
+
+\include{chapters/Title}
+
+\include{chapters/Acknowledgements}
+
+\tableofcontents
+
+\include{chapters/00_Introduction}
+
+\mainmatter
+\include{chapters/01_Preliminaries}
+\include{chapters/02_Simplicial_Complexes}
+\include{chapters/03_Simplicial_Homology}
+\include{chapters/04_Order_Complexes_and_Face_Posets}
+\include{chapters/05_Shellable_Complexes_and_Lexicographic_Shellability}
+
+\backmatter
+\cleardoublepage
+
+\nocite{*}
+\bibliographystyle{alphaurl}
+\bibliography{biblio}
+
+\end{document}

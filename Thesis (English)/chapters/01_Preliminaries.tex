@@ -1,0 +1,481 @@
+\chapter{Preliminaries} \label{ch:Preliminaries}
+
+Throughout this work, we assume the reader
+is familiar with the standard foundational
+concepts of general topology, basic homotopy theory,
+linear algebra, commutative algebra, and basic order
+theory, including the notions of topological spaces and vector spaces,
+continuous and linear maps, rings, modules,
+and partially ordered sets.
+For a comprehensive background on these subjects, we refer the reader
+to \cite{munkres2000topology}, \cite{bandini2024commutative},
+\cite{davey2002introduction} and \cite{stanley2011enumerative}. \smallskip
+
+In this preliminary section, we briefly recall
+several foundational notions without examining
+their full technical details. Specifically,
+we review the concepts of \emph{homotopy} and
+\emph{homotopy equivalence}, as well
+as the theory of \emph{freely generated modules},
+which will provide the necessary algebraic machinery
+for handling \emph{homology modules} in the next chapters. \smallskip
+
+Finally, we review the concept of
+\emph{partially ordered sets} (for short,
+posets). Together with the simplicial complexes that
+will be explored in the first chapter, posets
+constitute the core structural objects of this work.
+
+\section{Homotopy Theory}
+
+\begin{definition}[Homotopy]
+    Let $X$ and $Y$ be topological spaces.
+    A \emph{homotopy} is a continuous map
+    $H \colon X \times [0, 1] \to Y$. \smallskip
+
+    We say that $H$ is a homotopy from a continuous map
+    $f \colon X \to Y$ to another continuous map $g \colon X \to Y$ if:
+    \[
+        H(x, 0) = f(x) \quad \text{and} \quad H(x, 1) = g(x)
+    \]
+    for all $x \in X$. \smallskip
+
+    We say $f$ and $g$ are \emph{homotopic} if there
+    exists a homotopy from $f$ to $g$.
+    In this case, we write $f \simeq g$.
+\end{definition}
+
+\begin{remark}
+    A homotopy intuitively represents the continuous deformation
+    of one function into another over time. The parameter space
+    $[0, 1]$ provides symmetry to this operation: a homotopy $H$
+    from $f$ to $g$ naturally yields a reverse homotopy $H'$ from
+    $g$ to $f$ by simply inverting the time parameter, specifically
+    by setting $H'(x, t) = H(x, 1-t)$.
+\end{remark}
+
+\begin{definition}[Homotopy equivalence]
+    Let $X$ and $Y$ be two topological spaces. We say that a
+    continuous map $f \colon X \to Y$ is a \emph{homotopy
+        equivalence} if there exists a continuous map $g \colon Y \to X$
+    such that:
+    \[
+        g \circ f \simeq \id_X \quad \text{and} \quad f \circ g \simeq \id_Y.
+    \]
+    If such a map $f$ exists, we say that $X$ and $Y$ are \emph{homotopy equivalent}
+    (or that they share the same \emph{homotopy type}), denoted by $X \simeq Y$.
+\end{definition}
+
+\begin{remark}
+    Homotopy equivalence is a strictly \emph{weaker}
+    topological condition than homeomorphism.
+    While a homeomorphism perfectly preserves
+    the exact topological structure and local
+    dimension of a space (intuitively, it is a
+    continuous stretching and bending without tearing),
+    a homotopy equivalence only preserves the global
+    ``shape'' or fundamental holes of the space,
+    \emph{allowing its dimension to collapse or expand.} \smallskip
+
+    A classic example is the $1$-dimensional unit
+    circle $S^1$ and a $2$-dimensional
+    flat annulus (i.e., a thickened ring), illustrated
+    by Figure~\ref{fig:homotopy_circle_annulus}.
+    These two spaces are not homeomorphic, since
+    removing any two distinct points from the circle
+    breaks it into two separate connected components,
+    whereas removing any two points from the
+    annulus leaves the space as a single connected piece.
+    However, they are naturally homotopy equivalent,
+    as the annulus can be continuously deformed
+    onto its central circular skeleton.
+
+    \begin{figure}[H]
+        \centering
+
+        \begin{tikzpicture}[scale=1.5, line join=round, line cap=round]
+
+            % Circle S1
+            \draw[thick] (0.25,0) circle (1cm);
+
+            % Homotopic equivalence symbol
+            \node at (2.25, 0) {\Large $\simeq$};
+
+            % Annulus
+            % Using even odd rule to fill only
+            % the ring, leaving the center empty
+            \fill[gray!10, even odd rule] (4.5,0) circle (1.3cm) (4.5,0) circle (0.7cm);
+
+            % Outer and inner boundaries
+            \draw[thick] (4.5,0) circle (1.3cm);
+            \draw[thick] (4.5,0) circle (0.7cm);
+
+            % Dashed central circle showing the deformation retraction
+            \draw[dashed, thick] (4.5,0) circle (1cm);
+        \end{tikzpicture}
+
+        \caption{The circle $S^1$ (left) and the annulus (right)
+            are homotopy equivalent, since the annulus can
+            continuously retract onto the dashed line.}
+        \label{fig:homotopy_circle_annulus}
+    \end{figure}
+\end{remark}
+
+\begin{definition}[Contractible space]
+    A topological space $X$ is said to be \emph{contractible} if
+    it is homotopy equivalent to a point.
+\end{definition}
+
+An exceptional role in topology is played by particular
+continuous maps that are
+homotopic to the identity map $\id_X \colon X \to X$:
+
+\begin{definition}[Deformation retraction]
+    Let $X$ be a topological space and let $Y \subseteq X$ be a subspace.
+    A \emph{deformation retraction} of $X$ onto $Y$ is a homotopy
+    $H \colon X \times [0, 1] \to X$ such that:
+    \begin{alignat*}{2}
+        H(x, 0) & = x   & \quad & \text{for all } x \in X,                           \\
+        H(y, t) & = y   & \quad & \text{for all } y \in Y \text{ and } t \in [0, 1], \\
+        H(x, 1) & \in Y & \quad & \text{for all } x \in X.
+    \end{alignat*}
+    In this case, $Y$ is said to be a \emph{deformation retract} of $X$.
+\end{definition}
+
+\begin{proposition}
+    Let $X$ be a topological space and let $Y \subseteq X$ be a subspace.
+    If $Y$ is a deformation retract of $X$, then $X \simeq Y$.
+\end{proposition}
+
+\begin{proof}
+    The deformation retraction $H$ explicitly
+    provides the homotopy making the standard
+    inclusion $Y \hookrightarrow X$ and the
+    final retraction map $x \mapsto H(x, 1)$ homotopy inverses.
+\end{proof}
+
+\section{Freely Generated Modules}
+
+\begin{definition}[Free module generated by a set]
+    Let $R$ be a commutative ring and let $S$ be an arbitrary set.
+    The \emph{free $R$-module generated by $S$},
+    denoted by $R\gen{S}$, is defined as the
+    set of all formal finite linear
+    combinations of elements of $S$ with coefficients in $R$. \smallskip
+
+    Formally, it is the module of all functions
+    $f \colon S \to R$ such that $f(s) = 0$ for all
+    but finitely many $s \in S$. An element of
+    $R\gen{S}$ is conventionally written as a formal sum:
+    \[
+        \sum_{s \in S} r_s s,
+    \]
+    where $r_s \in R$ and only finitely many coefficients
+    $r_s$ are non-zero. The module operations are defined
+    naturally by component-wise addition and scalar multiplication. \smallskip
+\end{definition}
+
+\begin{remark}
+    The set $S$ itself is naturally embedded into
+    $R\gen{S}$ by identifying each $s \in S$
+    with the indicator function $e_s \colon S \to R$, defined as:
+    \[
+        e_s(x) =
+        \begin{cases}
+            1 & \text{if } x = s,    \\
+            0 & \text{if } x \neq s,
+        \end{cases}
+    \]
+    for any $x \in S$. Through this identification, the set $S$
+    forms a canonical basis for the free module.
+\end{remark}
+
+\begin{example}
+    Let $S = \{1, x, x^2, x^3, \ldots\}$ be the
+    countably infinite set of formal powers
+    of a variable $x$. The free $R$-module
+    generated by $S$ coincides
+    with the polynomial ring $R[x]$ viewed
+    as a module over $R$.
+\end{example}
+
+The algebraic importance of free
+modules is captured by their universal property,
+which essentially guarantees that to define a module
+homomorphism starting from a free module, it is
+sufficient to specify the images of its generators.
+
+\begin{theorem}[Universal property of free modules] \label{thm:universal_property_free_modules}
+    Let $R$ be a commutative ring and $S$ a set.
+    Let $R\gen{S}$ be the free $R$-module
+    generated by $S$, with the natural inclusion map
+    $\iota : S \hookrightarrow R\gen{S}$. \smallskip
+
+    For any $R$-module $M$ and any set-theoretic function
+    $\phi \colon S \to M$, there exists a \emph{unique}
+    $R$-module homomorphism
+    $\overline{\phi} \colon R\gen{S} \to M$ such that
+    the following diagram commutes, meaning $\overline{\phi} \circ \iota = \phi$:
+    \[\begin{tikzcd}
+            S \arrow[r, hook, "\iota"] \arrow[dr, "\phi"'] & R\gen{S} \arrow[d, dashed, "\overline{\phi}"] \\
+            & M
+        \end{tikzcd}\]
+
+    Algebraically, this unique homomorphism is explicitly given by extending $\phi$ linearly:
+    \[
+        \overline{\phi} \left( \sum_{s \in S} r_s s \right) = \sum_{s \in S} r_s \phi(s).
+    \]
+\end{theorem}
+
+\section{Partially Ordered Sets}
+
+\begin{definition}[Partially ordered set]
+    A \emph{partially ordered set} is a
+    pair $(P, \leq)$, where $P$ is a set
+    and $\leq$ is a binary relation on $P$,
+    called a \emph{partial order},
+    satisfying the following three axioms
+    for all $x, y, z \in P$:
+    \begin{enumerate}[(i.)]
+        \item \emph{Reflexivity:} $x \leq x$;
+        \item \emph{Antisymmetry:} if $x \leq y$ and $y \leq x$, then $x = y$;
+        \item \emph{Transitivity:} if $x \leq y$ and $y \leq z$, then $x \leq z$.
+    \end{enumerate}
+    Two elements $x, y \in P$ are said to be
+    \emph{comparable} if either $x \leq y$ or
+    $y \leq x$; otherwise, they are \emph{incomparable}. \smallskip
+
+    A partial order is said to be \emph{total} (or \emph{linear})
+    if every pair of elements in $P$ is comparable.
+\end{definition}
+
+Given two elements $x$, $y \in P$ with $x \leq y$, we
+denote with $[x, y]$ the set of all intermediate elements:
+\[
+    [x, y] = \{ z \in P \mid x \leq z \leq y \}.
+\]
+
+\begin{remark}
+    Partial orders can be restricted, yielding subposets:
+    if $P$ is a poset and $Q \subseteq P$ is an arbitrary subset,
+    then $Q$ naturally inherits a poset structure from $P$ by
+    simply restricting the ordering relation to the elements of $Q$.
+\end{remark}
+
+\begin{example}
+    Given any fixed set $S$, its power set $\mathcal{P}(S)$,
+    consisting of all subsets of $S$, forms a poset where
+    the partial order is naturally given by the standard set inclusion $\subseteq$.
+\end{example}
+
+\begin{convention}
+    Let $(P, \leq)$ be a partially ordered set.
+    Omitting the equality bar, we employ the symbol $<$
+    to denote the relation given by:
+    \[
+        x < y \iff x \leq y \;\; \text{and} \;\; x \neq y.
+    \]
+    Conversely, just as the relation $<$ may be
+    derived from $\leq$, one may construct
+    the partial order $\leq$ from a given relation $<$ by setting:
+    \[
+        x \leq y \iff x < y \;\; \text{or} \;\; x = y.
+    \]
+    In this latter scenario, the relation $<$ is required
+    to satisfy the following two axioms for all $x, y, z \in P$:
+    \begin{enumerate}[(i.)]
+        \item \emph{Irreflexivity:} $x \not< x$;
+        \item \emph{Transitivity:} if $x < y$
+              and $y < z$, then $x < z$.
+    \end{enumerate}
+    Any relation $<$ satisfying these axioms is also
+    inherently asymmetric: if $x < y$, then $y \not< x$.
+\end{convention}
+
+\begin{convention}
+    We employ the symbols $\geq$ and $>$
+    to write $x \geq y$ whenever $y \leq x$, and $x > y$ whenever $y < x$.
+\end{convention}
+
+\begin{definition}[Dual order]
+    Let $(P, \leq)$ be a partially ordered set.
+    The \emph{dual} (or \emph{opposite}) order
+    on $P$ is the binary relation, denoted by
+    $\leqop$, defined by reversing the original order:
+    \[
+        x \leqop y \iff y \leq x
+    \]
+    for all $x, y \in P$. The set $P$ equipped
+    with this reversed relation is called the
+    \emph{dual poset} and is conventionally
+    denoted by $P^{\op}$.
+\end{definition}
+
+Observe that, under our established notation,
+the condition $x \geq y$ corresponds precisely
+to $x \leqop y$ in the dual partial order.
+
+\begin{definition}[Extremal elements]
+    Let $(P, \leq)$ be a poset and let $x \in P$.
+    \begin{itemize}
+        \item $x$ is the \emph{maximum} (or \emph{top} element)
+              of $P$ if $y \leq x$ for all $y \in P$.
+              If it exists, it is unique and will be denoted by $\hat{1}$.
+        \item $x$ is the \emph{minimum} (or \emph{bottom} element)
+              of $P$ if $x \leq y$ for all $y \in P$.
+              If it exists, it is unique and will be denoted by $\hat{0}$.
+        \item $x$ is a \emph{maximal element} of $P$
+              if there is no element $y \in P$ such that $x < y$.
+        \item $x$ is a \emph{minimal element} of $P$
+              if there is no element $y \in P$ such that $y < x$.
+    \end{itemize}
+\end{definition}
+
+\begin{remark}
+    A maximum is always a maximal element, but a poset
+    can possess multiple maximal elements without
+    having a global maximum.
+    An analogous distinction holds for minimums and minimal elements.
+\end{remark}
+
+\begin{definition}[Chains]
+    A subset $C$ of a partially ordered set
+    $P$ is called a \emph{chain} if every pair
+    of elements in $C$ is comparable.
+    Equivalently, $C$ is a chain if it
+    forms a totally ordered set under
+    the induced order from $P$. \smallskip
+
+    If a chain $C$ is finite, it can be
+    written by indexing its elements in
+    increasing strict order:
+    \[
+        C = \{x_0 < x_1 < \cdots < x_n\}.
+    \]
+    The \emph{length} of such a finite chain $C$,
+    denoted by $\ell(C)$, is defined as
+    the number of strict relations,
+    which is exactly one less than the number of its elements:
+    \[
+        \ell(C) = \abs{C} - 1 = n.
+    \]
+\end{definition}
+
+By assuming the Axiom of Choice,
+one can prove the following equivalent assertion:
+
+\begin{theorem}[Zermelo] \label{thm:zermelo}
+    Every set $X$ admits a \emph{well-ordering},
+    meaning there exists a total order on $X$
+    such that every non-empty subset contains a bottom element.
+\end{theorem}
+
+For a detailed discussion on Theorem~\ref{thm:zermelo}
+and its relationship with the Axiom of Choice,
+we refer the reader to \cite[Chapter~1]{munkres2000topology}
+or \cite[Chapters~14--17]{halmos1998naive}.
+
+\begin{definition}[Covering relation]
+    Let $(P, \leq)$ be a partially ordered set.
+    An element $y \in P$ is said to \emph{cover}
+    an element $x \in P$, denoted by $x \lessdot y$,
+    if $x < y$ and there exists no element
+    $z \in P$ such that $x < z < y$.
+\end{definition}
+
+\begin{remark}
+    For finite posets, the covering relation and
+    the strict partial order mutually determine each other:
+    $x < y$ if and only if there exists a finite
+    sequence of intermediate elements such that
+    \[ x = x_0 \lessdot x_1 \lessdot \cdots \lessdot x_n = y. \]
+    Intuitively, the covering relation acts as
+    the irreducible, ``step-by-step'' skeleton of the poset.
+    By stripping away all redundant transitive information,
+    it leaves only the atomic relations, from which
+    the full partial order can always be reconstructed. \smallskip
+
+    In arbitrary infinite posets, this step-by-step
+    reconstruction frequently breaks down. The canonical
+    counterexamples are dense linear orders, such as the
+    rational numbers $\QQ$ or the real numbers $\RR$
+    equipped with their standard inequalities.
+\end{remark}
+
+\begin{definition}[Saturated finite chain]
+    A finite chain $x_0 < x_1 < \cdots < x_n$
+    in a poset $P$ is said to be \emph{saturated}
+    if every relation in the sequence is a covering relation,
+    that is, $x_i \lessdot x_{i+1}$ for all $0 \leq i < n$.
+\end{definition}
+
+\begin{definition}[Hasse diagram]
+    A \emph{Hasse diagram} is a graphical
+    representation of a finite partially
+    ordered set $(P, \leq)$. Each element
+    of the poset is represented as a vertex
+    in the plane, and a line segment is
+    drawn upward from $x$ to $y$ if and
+    only if $y$ covers $x$ (i.e., if $x \lessdot y$).
+\end{definition}
+
+\begin{example}
+    Consider the set $S = \{1, 2, 3\}$ and its power
+    set $\mathcal{P}(S)$ ordered by the standard
+    inclusion $\subseteq$. The empty set $\emptyset$
+    acts as the global minimum, while $S$ acts as the global maximum.
+    Its Hasse diagram forms
+    the edge skeleton of a three-dimensional cube, as illustrated
+    by Figure~\ref{fig:123_hasse_diagram}.
+
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=1.2]
+            \node (empty) at (0,0) {$\emptyset$};
+            \node (1) at (-1.5,1) {$\{1\}$};
+            \node (2) at (0,1) {$\{2\}$};
+            \node (3) at (1.5,1) {$\{3\}$};
+            \node (12) at (-1.5,2) {$\{1,2\}$};
+            \node (13) at (0,2) {$\{1,3\}$};
+            \node (23) at (1.5,2) {$\{2,3\}$};
+            \node (123) at (0,3) {$\{1,2,3\}$};
+
+            \draw (empty) -- (1); \draw (empty) -- (2); \draw (empty) -- (3);
+            \draw (1) -- (12); \draw (1) -- (13);
+            \draw (2) -- (12); \draw (2) -- (23);
+            \draw (3) -- (13); \draw (3) -- (23);
+            \draw (12) -- (123); \draw (13) -- (123); \draw (23) -- (123);
+        \end{tikzpicture}
+        \caption{Hasse diagram of $(\mathcal{P}(S), \subseteq)$ for $S = \{1, 2, 3\}$.}
+        \label{fig:123_hasse_diagram}
+    \end{figure}
+\end{example}
+
+When working with ordered structures, it is often necessary
+to compare finite sequences formed by elements of a given set, such as
+chains. The \emph{lexicographic order} provides a natural way
+to extend a partial order from individual elements to
+sequences of varying lengths, generalizing the standard
+alphabetical order found in a dictionary.
+
+\begin{definition}[Lexicographic Order] \label{def:lexicographic_order}
+    Let $(P, \leq)$ be a partially ordered set and $P^*$ be the set of all
+    finite sequences of elements from $P$. Let $\alpha = (a_1, a_2, \ldots, a_m)$
+    and $\beta = (b_1, b_2, \ldots, b_n)$ be two finite sequences in $P^*$.
+    We say that $\alpha$ is \emph{strictly lexicographically smaller} than $\beta$,
+    denoted as $\alpha <_L \beta$, if one of the following two conditions holds:
+    \begin{enumerate}[(i.)]
+        \item There exists an index $k \geq 1$, with $k \leq \min(m, n)$,
+              such that $a_i = b_i$ for all $1 \leq i < k$, and $a_k < b_k$ strictly in $P$.
+        \item $m < n$ and $a_i = b_i$ for all $1 \leq i \leq m$.
+              In other words, the sequence $\alpha$ is a proper prefix of $\beta$.
+    \end{enumerate}
+\end{definition}
+
+\begin{remark}
+    If the base poset $(P, \leq)$ is a totally ordered set,
+    then the induced lexicographic order $(P^*, \le_L)$ is also a total order.
+    However, if $P$ is only partially ordered, then $\le_L$
+    remains a partial order on $P^*$, as sequences diverging
+    at incomparable elements of $P$ will themselves be incomparable under $\le_L$.
+\end{remark}

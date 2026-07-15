@@ -1,0 +1,704 @@
+\documentclass{beamer}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{oldgerm}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+
+\usepackage[italian]{babel}
+\uselanguage{Italian}
+\languagepath{Italian}
+
+\usetheme{dmpisa} % Here the call to the beamer theme
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{calc}
+\usetikzlibrary{positioning}
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{backgrounds}
+\usetikzlibrary{fit}
+
+\definecolor{mainblue}{RGB}{0, 80, 150}
+\definecolor{accentorange}{RGB}{210, 80, 0}
+\definecolor{darkteal}{RGB}{0, 110, 100}
+\definecolor{softgray}{RGB}{245, 247, 250}
+\definecolor{textgray}{RGB}{60, 60, 60}
+
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\titlebackground*{assets/background}
+\usefonttheme[onlymath]{serif}
+
+\usepackage{style/commands}
+
+\title{Un'introduzione alla topologia combinatoria
+attraverso i simplessi, i complessi d'ordine e la shellability}
+\author{Gabriel Antonio Videtta}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{Esempio di studio finale}
+    \begin{center}
+        \begin{tikzpicture}[
+                scale=1,
+                dot/.style={circle, fill=black, inner sep=0pt, minimum size=4pt},
+                edge/.style={thick, draw=black!75},
+                hompath/.style={line width=1.4pt, draw=red!75!black},
+                ellabel/.style={font=\footnotesize\sffamily\bfseries, text=blue!70!black},
+                slabel/.style={font=\footnotesize\sffamily\bfseries, text=black!85},
+                sqlabel/.style={slabel, draw=red!75!black, thick, inner sep=2pt, rounded corners=0.5pt},
+                vlabel/.style={font=\footnotesize\itshape}
+            ]
+
+            \begin{scope}[xshift=0cm]
+                \node[dot, label={[vlabel]below:$\hat{0}$}] (O) at (0, 0.5) {};
+
+                \node[dot, label={[vlabel]left:$a$}] (A) at (-1.5, 1.5) {};
+                \node[dot, label={[vlabel]left:$b$}] (B) at (0, 1.5) {};
+                \node[dot, label={[vlabel]right:$c$}] (C) at (1.5, 1.5) {};
+
+                \node[dot, label={[vlabel]left:$d$}] (D) at (-2.2, 3.2) {};
+                \node[dot, label={[vlabel]left:$g$}] (G) at (-0.7, 3.2) {};
+                \node[dot, label={[vlabel]right:$e$}] (E) at (0.7, 3.2) {};
+                \node[dot, label={[vlabel]right:$f$}] (F) at (2.2, 3.2) {};
+
+                \node[dot, label={[vlabel]above:$\hat{1}$}] (I) at (0, 4.4) {};
+
+                \draw[edge] (O) -- (A) node[midway, left=3pt, ellabel] {1};
+                \draw[hompath] (O) -- (B) node[pos=0.55, left=1pt, ellabel] {3};
+                \draw[hompath] (O) -- (C) node[midway, right=3pt, ellabel] {5};
+
+                \draw[edge] (A) -- (D) node[midway, left=3pt, ellabel] {2};
+                \draw[edge] (A) -- (E) node[pos=0.95, left=3pt, ellabel] {4};
+                \draw[edge] (A) -- (G) node[pos=0.28, left=0.15pt, ellabel] {6};
+
+                \draw[edge] (B) -- (D) node[pos=0.85, right=3pt, ellabel] {1};
+                \draw[hompath] (B) -- (G) node[pos=0.35, right=0.15pt, ellabel] {2};
+                \draw[edge] (B) -- (F) node[pos=0.85, left=3pt, ellabel] {4};
+
+                \draw[hompath] (C) -- (E) node[pos=0.15, left=1.5pt, ellabel] {2};
+                \draw[edge] (C) -- (F) node[midway, right=3pt, ellabel] {1};
+
+                \draw[edge] (D) -- (I) node[midway, left=3pt, ellabel] {3};
+                \draw[hompath] (G) -- (I) node[pos=0.45, left=3pt, ellabel] {1};
+                \draw[hompath] (E) -- (I) node[pos=0.45, right=1pt, ellabel] {1};
+                \draw[edge] (F) -- (I) node[midway, right=3pt, ellabel] {2};
+
+                \node at (0, -0.5) {\large $P$};
+            \end{scope}
+
+            \draw[<->, thick, draw=black!80] (2.9, 2.2) -- (3.6, 2.2);
+
+            \begin{scope}[xshift=6cm]
+                \node[dot, label={[vlabel]above:$a$}] (cA) at (0, 3.8) {};
+                \node[dot, label={[vlabel]below:$b$}] (cB) at (0, 0.4) {};
+
+                \node[dot, label={[vlabel]left:$d$}]  (cD) at (-1.5, 2.1) {};
+                \node[dot, label={[vlabel]above right=-2pt:$g$}] (cG) at (-0.4, 2.1) {};
+                \node[dot, label={[vlabel]above right=-1pt:$e$}] (cE) at (1.0, 3.1) {};
+                \node[dot, label={[vlabel]right:$c$}] (cC) at (1.8, 2.1) {};
+                \node[dot, label={[vlabel]below right=-1pt:$f$}] (cF) at (1.0, 1.1) {};
+
+                \draw[thick, draw=blue!60!black] (cA) -- (cD) node[midway, left=2pt, slabel] {1};
+                \draw[thick, draw=orange!70!black] (cA) -- (cE) node[midway, right=2pt, slabel] {2};
+                \draw[thick, draw=black!75] (cA) -- (cG) node[pos=0.45, right=1pt, slabel] {3};
+                \draw[thick, draw=blue!60!black] (cB) -- (cD) node[midway, left=2pt, slabel] {4};
+                \draw[thick, draw=black!75] (cB) -- (cG) node[pos=0.55, right=3pt, sqlabel] {5};
+                \draw[thick, draw=orange!70!black] (cB) -- (cF) node[midway, right=2pt, slabel] {6};
+                \draw[thick, draw=orange!70!black] (cC) -- (cF) node[midway, right=2pt, slabel] {7};
+                \draw[thick, draw=orange!70!black] (cC) -- (cE) node[midway, pos=0.65, right=6.5pt, sqlabel] {8};
+
+                \node at (0, -0.5) {\large $\Delta(\overline{P})$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{frame}
+
+% automate subtitle of each frame
+\makeatletter
+\pretocmd\beamer@checkframetitle{\framesubtitle{\thesection \, \secname}}
+\makeatother
+
+\section{Complessi simpliciali, complessi d'ordine e face poset}
+
+\begin{frame}{Complessi simpliciali astratti}
+    \begin{definition}[Complesso simpliciale astratto]
+        Un \emph{complesso simpliciale astratto} $\KK$
+        su un insieme di vertici $V$ è una
+        collezione di sottoinsiemi di $V$
+        che soddisfa le seguenti proprietà:
+
+        \begin{enumerate}[(i.)]
+            \item $\{v\} \in \KK$ per ogni $v \in V$,
+            \item Se $G \in \KK$ e $F \subseteq G$, allora $F \in \KK$.
+        \end{enumerate}
+    \end{definition}
+
+    \begin{itemize}
+        \item \textbf{Dimensione:} $\dim \{v_1, \ldots, v_{n+1}\} = n$ e $\dim \KK = \max_{\sigma \in \KK} \dim \sigma$.
+        \item \textbf{Complesso puro:} Se tutte le facce massimali hanno la stessa dimensione.
+        \item \textbf{Notazione:} Usiamo $\norm{\KK}$
+              per denotare una qualsiasi realizzazione geometrica di $\KK$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Un esempio di complesso simpliciale}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.9, line join=round, line cap=round]
+
+            % Coordinates
+            \coordinate (D) at (-1.5, 0.5);
+            \coordinate (A) at (0, 0.5);
+            \coordinate (B) at (2, -1);
+            \coordinate (C) at (2, 2);
+            \coordinate (E) at (4, -0.5);
+            \coordinate (F) at (3.5, 1.5);
+
+            % 2-simplex
+            \fill[gray!60] (A) -- (B) -- (C) -- cycle;
+
+            % 3-simplex
+            \fill[gray!30] (B) -- (C) -- (E) -- cycle;
+            \fill[gray!15] (C) -- (E) -- (F) -- cycle;
+
+            \draw[dashed, thick, gray!90!black] (B) -- (F);
+
+            \draw[thick, black] (D) -- (A);
+
+            \draw[thick, black] (A) -- (B);
+            \draw[thick, black] (A) -- (C);
+            \draw[thick, black] (B) -- (C);
+
+            \draw[thick, black] (B) -- (E);
+            \draw[thick, black] (E) -- (F);
+            \draw[thick, black] (F) -- (C);
+
+            \draw[thick, black] (C) -- (E);
+
+            \foreach \p in {D, A, B, C, E, F} {
+                    \fill[black] (\p) circle (1.5pt);
+                }
+
+            \node[left] at (D) {$v_1$};
+            \node[above left] at (A) {$v_2$};
+            \node[below] at (B) {$v_3$};
+            \node[above] at (C) {$v_4$};
+            \node[right] at (E) {$v_5$};
+            \node[above right] at (F) {$v_6$};
+        \end{tikzpicture}
+    \end{center}
+
+    Un complesso simpliciale non puro con tre facce massimali:
+    l'$1$-simplesso $\{v_1, v_2\}$, il $2$-simplesso $\{v_2, v_3, v_4\}$
+    e il $3$-simplesso $\{v_3, v_4, v_5, v_6\}$.
+\end{frame}
+
+\begin{frame}{Face poset e complessi d'ordine}
+    \begin{definition}[Face poset]
+        Il \emph{face poset} di $\KK$, denotato con $FP(\KK)$, è l'insieme
+        delle facce non vuote $\KK \setminus \{\emptyset\}$
+        ordinato dalla relazione di inclusione.
+    \end{definition}
+
+    \begin{definition}[Complesso d'ordine]
+        Sia $(P, \leq)$ un poset.
+        Il \emph{complesso d'ordine} $\Delta(P)$ di $P$
+        è il complesso
+        il cui insieme di vertici è dato da $P$ e
+        i cui simplessi sono esattamente le catene di $P$.
+    \end{definition}
+
+    \vspace{0.2cm}
+    Poiché i simplessi di $\Delta(P)$ corrispondono alle catene di $P$,
+    le facce massimali corrispondono precisamente alle
+    \emph{catene massimali}.
+\end{frame}
+
+\begin{frame}{Esempio: il poset ``quadrato''}
+    Sia $P = \{a, b, c, d\}$ dotato delle relazioni $a, b < c, d$.
+
+    \begin{center}
+        % Hasse Diagram
+        \begin{tikzpicture}[scale=1.2, line join=round, line cap=round, baseline=(A)]
+            \coordinate (A) at (0, 0);   \coordinate (B) at (1.2, 0);
+            \coordinate (C) at (0, 1.2); \coordinate (D) at (1.2, 1.2);
+
+            \draw[thick] (A) -- (C); \draw[thick] (A) -- (D);
+            \draw[thick] (B) -- (C); \draw[thick] (B) -- (D);
+
+            \fill (A) circle (1.5pt) node[below=3pt] {$a$};
+            \fill (B) circle (1.5pt) node[below=3pt] {$b$};
+            \fill (C) circle (1.5pt) node[above=3pt] {$c$};
+            \fill (D) circle (1.5pt) node[above=3pt] {$d$};
+        \end{tikzpicture}
+        %
+        \hspace{1cm}
+        %
+        % Order Complex
+        \begin{tikzpicture}[scale=1.4, line join=round, line cap=round, line width=1pt, baseline=(A)]
+            \coordinate (A) at (0, 0); \coordinate (C) at (0.9, 0);
+            \coordinate (B) at (0.9, 0.9); \coordinate (D) at (0, 0.9);
+
+            \draw (A) -- (C) -- (B) -- (D) -- cycle;
+
+            \fill (A) circle (1.5pt) node[below left] {$a$};
+            \fill (C) circle (1.5pt) node[below right] {$c$};
+            \fill (B) circle (1.5pt) node[above right] {$b$};
+            \fill (D) circle (1.5pt) node[above left] {$d$};
+        \end{tikzpicture}
+    \end{center}
+
+    Il diagramma di Hasse di $P$ (\emph{a sinistra}) e la
+    realizzazione geometrica del suo complesso d'ordine
+    $\Delta(P)$ (\emph{a destra}).
+\end{frame}
+
+\begin{frame}{Suddivisione baricentrica}
+    \begin{theorem}
+        Sia $\KK$ un complesso simpliciale.
+        Allora $\norm{\KK}$ è omeomorfo a
+        $\norm{\Delta(FP(\KK))}$, comunemente noto come la
+        \textbf{suddivisione baricentrica} di $\KK$.
+    \end{theorem}
+
+    \begin{center}
+        \begin{tikzpicture}[scale=1.2, line join=round, line cap=round]
+            \tikzset{
+                lbl/.style={font=\scriptsize, inner sep=1.5pt},
+                wlbl/.style={font=\scriptsize, inner sep=1pt, fill=white}
+            }
+
+            % Original complex
+            \begin{scope}[shift={(-2.3, 0)}]
+                \coordinate (V0) at (0, 1);   \coordinate (V1) at (0, -1);
+                \coordinate (V2) at (-1.3, 0); \coordinate (V3) at (1.3, 0);
+
+                \filldraw[fill=gray!5, draw=black, thick] (V2) -- (V0) -- (V1) -- cycle;
+                \filldraw[fill=gray!5, draw=black, thick] (V0) -- (V3) -- (V1) -- cycle;
+
+                \fill (V0) circle (1.5pt) node[lbl, above=3pt] {$b$};
+                \fill (V1) circle (1.5pt) node[lbl, below=3pt] {$c$};
+                \fill (V2) circle (1.5pt) node[lbl, left=3pt] {$a$};
+                \fill (V3) circle (1.5pt) node[lbl, right=3pt] {$d$};
+
+                \node at (0, -1.6) {$\KK$};
+            \end{scope}
+
+            % Arrow
+            \draw[|->, >=stealth, thick] (-0.5, 0) -- (0.5, 0) node[midway, above] {$\Delta(FP(\cdot))$};
+
+            % Subdivision
+            \begin{scope}[shift={(2.3, 0)}]
+                \coordinate (V0) at (0, 1);   \coordinate (V1) at (0, -1);
+                \coordinate (V2) at (-1.3, 0); \coordinate (V3) at (1.3, 0);
+
+                \coordinate (M01) at (0, 0);       \coordinate (M02) at (-0.65, 0.5);
+                \coordinate (M12) at (-0.65, -0.5); \coordinate (M03) at (0.65, 0.5);
+                \coordinate (M13) at (0.65, -0.5);
+
+                \coordinate (BL) at (-0.43, 0); \coordinate (BR) at (0.43, 0);
+
+                \filldraw[fill=gray!5, draw=black, thick] (V2) -- (V0) -- (V1) -- cycle;
+                \filldraw[fill=gray!5, draw=black, thick] (V0) -- (V3) -- (V1) -- cycle;
+
+                \draw[thin] (V2) -- (M01); \draw[thin] (V0) -- (M12); \draw[thin] (V1) -- (M02);
+                \draw[thin] (V3) -- (M01); \draw[thin] (V0) -- (M13); \draw[thin] (V1) -- (M03);
+
+                \fill (V0) circle (1.5pt) node[lbl, above=3pt] {$b$};
+                \fill (V1) circle (1.5pt) node[lbl, below=3pt] {$c$};
+                \fill (V2) circle (1.5pt) node[lbl, left=3pt] {$a$};
+                \fill (V3) circle (1.5pt) node[lbl, right=3pt] {$d$};
+
+                \fill (M02) circle (1.5pt) node[lbl, above left=1pt] {$ab$};
+                \fill (M12) circle (1.5pt) node[lbl, below left=1pt] {$ac$};
+                \fill (M03) circle (1.5pt) node[lbl, above right=1pt] {$bd$};
+                \fill (M13) circle (1.5pt) node[lbl, below right=1pt] {$cd$};
+                \fill (M01) circle (1.5pt) node[wlbl, above right=1pt] {$bc$};
+
+                \fill (BL) circle (1.5pt) node[wlbl, shift={(-10pt, 5pt)}, fill=none] {$abc$};
+                \fill (BR) circle (1.5pt) node[wlbl, shift={(10pt, 5pt)}, fill=none] {$bcd$};
+
+                \node at (0, -1.6) {$\Delta(FP(\KK))$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Riduzione alla parte propria}
+    Se $P$ possiede un massimo
+    $\hat{1}$ o un minimo $\hat{0}$, ogni
+    simplesso in $\Delta(P)$ è connesso a quell'estremo.
+    Geometricamente, $\norm{\Delta(P)}$
+    è un \textbf{cono}, che ha omologia banale.
+
+    \begin{definition}[Parte propria di un poset]
+        Sia $(P, \leq)$ un poset.
+        La sua \emph{parte propria}, denotata con $\overline{P}$,
+        è il poset ottenuto rimuovendo gli estremi,
+        qualora esistano:
+        \[
+            \overline{P} = P \setminus \{\hat{0}, \hat{1}\}
+        \]
+    \end{definition}
+\end{frame}
+
+\section{Shellability e teorema di Bj\"{o}rner--Wachs}
+
+\begin{frame}{Complessi simpliciali shellabili}
+    \begin{definition}[Shelling]
+        Uno \emph{shelling} di $\KK$
+        è un ordinamento totale delle facce
+        massimali $F_1$, ..., $F_n$
+        tale che:
+        \[
+            \left( \bigcup_{i=1}^{k-1} \gen{F_i} \right)
+            \cap \gen{F_k} \quad
+            \!\!\!\text{è puro di dimensione } \dim (F_k) - 1 \quad \forall \, k > 1,
+        \]
+        dove $\gen{F_k}$ denota il sottocomplesso di tutte le facce di $F_k$.
+    \end{definition}
+
+    Denotiamo il sottocomplesso generato
+    dalle prime $(k-1)$ facce massimali con:
+    \[ \KK_k = \bigcup_{i=1}^{k-1} \gen{F_i}. \]
+\end{frame}
+
+\begin{frame}{Esempio di shelling}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.85, line join=round, line cap=round]
+            % Sigma 1
+            \begin{scope}[xshift=0cm]
+                \fill[gray!20] (0, 1) -- (0, -1) -- (1.8, 0) -- cycle;
+                \draw[thick, black!80!black] (0, 1) -- (0, -1) -- (1.8, 0) -- cycle;
+
+                \fill[gray!20] (3.6, 1) -- (3.6, -1) -- (1.8, 0) -- cycle;
+                \draw[thick, black!80!black] (3.6, 1) -- (3.6, -1) -- (1.8, 0) -- cycle;
+
+                \fill (0,1) circle (1.5pt); \fill (0,-1) circle (1.5pt);
+                \fill (3.6,1) circle (1.5pt); \fill (3.6,-1) circle (1.5pt);
+                \fill[black] (1.8,0) circle (2pt) node[above=2pt] {$v$};
+
+                \node at (0.6, 0) {$F_1$}; \node at (3.0, 0) {$F_2$};
+                \node[below=1.2cm] at (1.8,0) {$\Sigma_1$ (non shellabile)};
+            \end{scope}
+
+            % Sigma 2
+            \begin{scope}[xshift=6.5cm]
+                \fill[gray!20] (0, 1) -- (0, -1) -- (1.8, 0) -- cycle;
+                \draw[thick, black!80!black] (0, 1) -- (0, -1) -- (1.8, 0) -- cycle;
+
+                \draw[thick, black!80!black] (3.6, 1) -- (3.6, -1) node[midway, right] {$E_3$};
+                \draw[thick, black!80!black] (3.6, -1) -- (1.8, 0) node[midway, below left] {$E_2$};
+                \draw[thick, black!80!black] (1.8, 0) -- (3.6, 1) node[midway, above left] {$E_1$};
+
+                \fill (0,1) circle (1.5pt); \fill (0,-1) circle (1.5pt);
+                \fill (3.6,1) circle (1.5pt); \fill (3.6,-1) circle (1.5pt);
+                \fill[black] (1.8,0) circle (2pt) node[above=2pt] {$v$};
+
+                \node at (0.6, 0) {$F$};
+                \node[below=1.2cm] at (1.8,0) {$\Sigma_2$ (shellabile)};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+
+    In $\Sigma_1$, attaccare $F_2$ a
+    $F_1$ produce un'intersezione $0$-dimensionale non valida.
+    In $\Sigma_2$, attaccare $E_1$
+    a $F$ richiede un'intersezione $0$-dimensionale,
+    fornendo uno shelling valido:
+    $F$, $E_1$, $E_2$, $E_3$.
+\end{frame}
+
+\begin{frame}{Facce omologiche}
+    \begin{definition}[Faccia omologica]
+        Sia $F_1$, ..., $F_n$ uno shelling di $\KK$.
+        Una faccia massimale $F_k$ è detta \emph{faccia omologica}
+        se il suo intero bordo è
+        contenuto nel sottocomplesso $\KK_k$:
+        \[
+            \partial \gen{F_k} \subseteq \KK_k.
+        \]
+    \end{definition}
+
+    \begin{itemize}
+        \item \textbf{Intuizione geometrica:} Una faccia massimale di omologia
+              ``chiude un buco''.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Esempio: bordo del tetraedro}
+    \begin{center}
+        \begin{tikzpicture}[scale=0.58, line join=round, line cap=round]
+            \def\tetraCoords{
+                \coordinate (A) at (0,0);      \coordinate (B) at (2.2,-0.6);
+                \coordinate (C) at (3.2,0.8);  \coordinate (D) at (1.5,2.8);
+            }
+
+            % Step 1
+            \begin{scope}[xshift=0cm]
+                \tetraCoords
+                \fill[gray!20] (A) -- (B) -- (D) -- cycle;
+                \draw[thick, gray!80!black] (A) -- (B) -- (D) -- cycle;
+                \foreach \p in {A,B,D} \fill (\p) circle (2pt);
+                \node[below=0.3cm, font=\scriptsize] at (1.1, -0.6) {Passo 1: $F_1$};
+            \end{scope}
+
+            % Step 2
+            \begin{scope}[xshift=4.2cm]
+                \tetraCoords
+                \fill[gray!20] (A) -- (B) -- (D) -- cycle; \fill[gray!35] (B) -- (C) -- (D) -- cycle;
+                \draw[thick, gray!80!black] (A) -- (B) -- (D) -- cycle; \draw[thick, gray!80!black] (B) -- (C) -- (D) -- cycle;
+                \draw[very thick, red] (B) -- (D);
+                \foreach \p in {A,B,C,D} \fill (\p) circle (2pt);
+                \node[below=0.3cm, font=\scriptsize] at (1.6, -0.6) {Passo 2: $F_1 \cup F_2$};
+            \end{scope}
+
+            % Step 3
+            \begin{scope}[xshift=8.4cm]
+                \tetraCoords
+                \fill[gray!10] (A) -- (C) -- (D) -- cycle; \draw[dashed, thick, gray] (A) -- (C);
+                \fill[gray!20, opacity=0.85] (A) -- (B) -- (D) -- cycle; \fill[gray!35, opacity=0.85] (B) -- (C) -- (D) -- cycle;
+                \draw[thick, gray!80!black] (A) -- (B) -- (D) -- cycle; \draw[thick, gray!80!black] (B) -- (C) -- (D) -- cycle;
+                \draw[very thick, red] (A) -- (D) -- (C);
+                \foreach \p in {A,B,C,D} \fill (\p) circle (2pt);
+                \node[below=0.3cm, font=\scriptsize] at (1.6, -0.6) {Passo 3: $\bigcup_{i=1}^3 F_i$};
+            \end{scope}
+
+            % Step 4
+            \begin{scope}[xshift=12.6cm]
+                \tetraCoords
+                \fill[gray!10] (A) -- (C) -- (D) -- cycle; \draw[dashed, thick, gray] (A) -- (C);
+                \fill[gray!50, opacity=0.6] (A) -- (B) -- (C) -- cycle;
+                \fill[gray!20, opacity=0.85] (A) -- (B) -- (D) -- cycle; \fill[gray!35, opacity=0.85] (B) -- (C) -- (D) -- cycle;
+                \draw[thick, gray!80!black] (A) -- (D) -- (C); \draw[thick, gray!80!black] (B) -- (D);
+                \draw[very thick, red] (A) -- (B) -- (C) -- cycle;
+                \foreach \p in {A,B,C,D} \fill (\p) circle (2pt);
+                \node[below=0.3cm, font=\scriptsize] at (1.6, -0.6) {Passo 4: $\KK$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+
+    A ogni passo $k$,
+    gli \textcolor{red}{spigoli rossi} denotano l'intersezione con
+    $\KK_k$. $F_4$ si attacca lungo il suo \emph{intero bordo}, agendo come
+    l'unica faccia massimale di omologia e chiudendo il vuoto per formare $S^2$.
+\end{frame}
+
+\begin{frame}{Il teorema di Bj\"{o}rner--Wachs}
+    \begin{theorem}[Bj\"{o}rner--Wachs]
+        Sia $\KK$ un complesso shellabile.
+        La sua realizzazione geometrica $\norm{\KK}$ ha il
+        tipo di omotopia di un bouquet di sfere:
+        \[
+            \norm{\KK} \simeq \bigvee_{i} \left( \bigvee_{r_i} S^i \right)
+        \]
+        dove, per ogni intero $i$, il numero di
+        sfere $i$-dimensionali $S^i$ nel bouquet è
+        esattamente il numero di facce
+        omologiche $i$-dimensionali nello shelling.
+    \end{theorem}
+\end{frame}
+
+\section{EL-labeling ed EL-shellability}
+
+\begin{frame}{Edge-labeling e catene}
+    \begin{definition}[Edge-labeling]
+        Un \emph{edge-labeling} di un poset
+        $P$ è una mappa $\lambda \colon E(P) \to \ZZ$
+        che assegna un intero a ogni relazione
+        di ricoprimento $x \lessdot y$ del diagramma di Hasse.
+    \end{definition}
+
+    Ogni catena $C = \{x_0 \lessdot x_1
+        \lessdot \dots \lessdot x_k\}$ produce una sequenza di etichette:
+    \[ \lambda(C) = (\lambda(x_0, x_1),
+        \lambda(x_1, x_2), \dots, \lambda(x_{k-1}, x_k)). \]
+\end{frame}
+
+\begin{frame}{EL-labeling ed EL-shellability}
+    \begin{definition}[EL-labeling]
+        Un edge-labeling $\lambda$ è un
+        \emph{EL-labeling} se per ogni intervallo $[x, y]$ in $P$:
+        \begin{enumerate}[(i.)]
+            \item Esiste un'\textbf{unica}
+                  catena massimale $C$ strettamente crescente secondo le etichette di $\lambda$ in $[x, y]$.
+            \item Questa catena $C$ è
+                  minore lessicograficamente secondo le etichette di $\lambda$ di
+                  qualsiasi altra catena massimale in $[x, y]$.
+        \end{enumerate}
+    \end{definition}
+
+    Un poset $P$ che ammette un tale labeling è
+    detto \emph{EL-shellabile}.
+\end{frame}
+
+\begin{frame}{Esempio di EL-labeling}
+    \begin{center}
+        \begin{tikzpicture}[>=stealth, scale=1, line join=round, line cap=round, dot/.style={circle, fill=black, inner sep=0pt, minimum size=4pt},
+                edge/.style={thick, draw=black!75},
+                ellabel/.style={font=\footnotesize\sffamily\bfseries, text=blue!70!black},
+                vlabel/.style={font=\footnotesize\itshape}
+            ]
+            % Poset A
+            \begin{scope}[shift={(0,0)}]
+                \coordinate (0)  at (0,0);
+                \coordinate (x1) at (-1.3, 1.5); \coordinate (x2) at (0, 1.5); \coordinate (x3) at (1.3, 1.5);
+                \coordinate (1)  at (0, 3.0);
+
+                \draw[thick] (0) -- (x1) node[midway, left=4pt, ellabel] {1};
+                \draw[thick] (0) -- (x2) node[pos=0.4, left=0.15pt, ellabel] {2};
+                \draw[thick] (0) -- (x3) node[midway, right=4pt, ellabel] {3};
+
+                \draw[thick] (x1) -- (1) node[midway, above left=2pt, ellabel] {2};
+                \draw[thick] (x2) -- (1) node[pos=0.6, right=0.15pt, ellabel] {1};
+                \draw[thick] (x3) -- (1) node[midway, above right=2pt, ellabel] {1};
+
+                \foreach \p in {0, x1, x2, x3, 1} \fill (\p) circle (1.5pt);
+                \node[below=0.3cm] at (0,0) {Poset A};
+            \end{scope}
+
+            % Poset B
+            \begin{scope}[shift={(6,0)}]
+                \coordinate (O)  at (0,0);
+                \coordinate (A)  at (-1.4, 1.0); \coordinate (B)  at (0, 1.0); \coordinate (C)  at (1.4, 1.0);
+                \coordinate (AB) at (-1.4, 2.0); \coordinate (AC) at (0, 2.0); \coordinate (BC) at (1.4, 2.0);
+                \coordinate (I)  at (0, 3.0);
+
+                \draw[thick] (O) -- (A) node[midway, left=4pt, ellabel] {1};
+                \draw[thick] (O) -- (B) node[pos=0.4, left=0.5pt, ellabel] {2};
+                \draw[thick] (O) -- (C) node[midway, right=4pt, ellabel] {3};
+
+                \draw[thick] (A) -- (AC) node[pos=0.25, below right=1pt, ellabel] {3};
+                \draw[thick] (C) -- (AC) node[pos=0.25, below left=1pt, ellabel] {1};
+
+                \draw[thick, preaction={draw=white, line width=3pt}] (A) -- (AB) node[pos=0.7, left=2pt, ellabel] {2};
+                \draw[thick, preaction={draw=white, line width=3pt}] (B) -- (AB) node[pos=0.2, above=2pt, ellabel] {1};
+                \draw[thick, preaction={draw=white, line width=3pt}] (B) -- (BC) node[pos=0.2, above=2pt, ellabel] {3};
+                \draw[thick, preaction={draw=white, line width=3pt}] (C) -- (BC) node[pos=0.7, right=2pt, ellabel] {2};
+
+                \draw[thick] (AB) -- (I) node[midway, above left=2pt, ellabel] {3};
+                \draw[thick] (AC) -- (I) node[pos=0.6, right=0.5pt, ellabel] {2};
+                \draw[thick] (BC) -- (I) node[midway, above right=2pt, ellabel] {1};
+
+                \foreach \p in {O, A, B, C, AB, AC, BC, I} \fill (\p) circle (1.5pt);
+                \node[below=0.3cm] at (0,0) {Poset B};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{frame}
+
+\begin{frame}{EL-shellabile implica shellabile}
+    \begin{theorem}
+        Sia $P$ un poset limitato
+        dotato di un EL-labeling $\lambda$. Allora:
+        \begin{enumerate}[(i.)]
+            \item Qualsiasi ordinamento lineare
+                  compatibile con $\lambda$ delle catene massimali
+                  di $P$ costituisce uno shelling valido
+                  del suo complesso d'ordine $\Delta(P)$.
+            \item La restrizione di questo ordinamento
+                  alle catene massimali della parte propria
+                  $\overline{P}$ induce uno shelling valido
+                  di $\Delta(\overline{P})$.
+            \item Le facce omologiche sono indotte dalle catene debolmente
+                  decrescenti secondo l'etichettatura di $\lambda$.
+        \end{enumerate}
+    \end{theorem}
+\end{frame}
+
+\begin{frame}[fragile]{Esempio di EL-labeling II}
+    \begin{center}
+        \begin{tikzpicture}[
+                scale=1,
+                dot/.style={circle, fill=black, inner sep=0pt, minimum size=4pt},
+                edge/.style={thick, draw=black!75},
+                hompath/.style={line width=1.4pt, draw=red!75!black},
+                fadepath/.style={line width=1.1pt, draw=red!50!black!55},
+                ellabel/.style={font=\footnotesize\sffamily\bfseries, text=blue!70!black},
+                slabel/.style={font=\footnotesize\sffamily\bfseries, text=black!85},
+                sqlabel/.style={slabel, draw=red!75!black, thick, inner sep=2pt, rounded corners=0.5pt},
+                vlabel/.style={font=\footnotesize\itshape},
+                alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
+                hi/.style args={<#1>}{alt=<#1>{hompath}{edge}},
+                hiFaded/.style args={<#1>}{alt=<#1>{fadepath}{edge}}
+            ]
+
+            \begin{scope}[xshift=0cm]
+                \node[dot, label={[vlabel]below:$\hat{0}$}] (O) at (0, 0.5) {};
+
+                \node[dot, label={[vlabel]left:$a$}] (A) at (-1.5, 1.5) {};
+                \node[dot, label={[vlabel]left:$b$}] (B) at (0, 1.5) {};
+                \node[dot, label={[vlabel]right:$c$}] (C) at (1.5, 1.5) {};
+
+                \node[dot, label={[vlabel]left:$d$}] (D) at (-2.2, 3.2) {};
+                \node[dot, label={[vlabel]left:$g$}] (G) at (-0.7, 3.2) {};
+                \node[dot, label={[vlabel]right:$e$}] (E) at (0.7, 3.2) {};
+                \node[dot, label={[vlabel]right:$f$}] (F) at (2.2, 3.2) {};
+
+                \node[dot, label={[vlabel]above:$\hat{1}$}] (I) at (0, 4.4) {};
+
+                \draw[hiFaded=<2-4>] (O) -- (A) node[midway, left=3pt, ellabel] {1};
+                \draw[hiFaded=<5-7>] (O) -- (B) node[pos=0.55, left=1pt, ellabel] {3};
+                \draw[hiFaded=<8-9>] (O) -- (C) node[midway, right=3pt, ellabel] {5};
+
+                \draw[hi=<2>] (A) -- (D) node[midway, left=3pt, ellabel] {2};
+                \draw[hi=<3>] (A) -- (E) node[pos=0.95, left=3pt, ellabel] {4};
+                \draw[hi=<4>] (A) -- (G) node[pos=0.28, left=0.15pt, ellabel] {6};
+
+                \draw[hi=<5>] (B) -- (D) node[pos=0.85, right=3pt, ellabel] {1};
+                \draw[hi=<6>] (B) -- (G) node[pos=0.35, right=0.15pt, ellabel] {2};
+                \draw[hi=<7>] (B) -- (F) node[pos=0.85, left=3pt, ellabel] {4};
+
+                \draw[hi=<8>] (C) -- (F) node[midway, right=3pt, ellabel] {1};
+                \draw[hi=<9>] (C) -- (E) node[pos=0.15, left=1.5pt, ellabel] {2};
+
+                \draw[edge] (D) -- (I) node[midway, left=3pt, ellabel] {3};
+                \draw[edge] (G) -- (I) node[pos=0.45, left=3pt, ellabel] {1};
+                \draw[edge] (E) -- (I) node[pos=0.45, right=1pt, ellabel] {1};
+                \draw[edge] (F) -- (I) node[midway, right=3pt, ellabel] {2};
+
+                \draw<2,5>[fadepath] (D) -- (I);
+                \draw<4,6>[fadepath] (G) -- (I);
+                \draw<3,9>[fadepath] (E) -- (I);
+                \draw<7,8>[fadepath] (F) -- (I);
+
+                \node at (0, -0.5) {\large $P$};
+            \end{scope}
+
+            \draw[<->, thick, draw=black!80] (2.9, 2.2) -- (3.6, 2.2);
+
+            \begin{scope}[xshift=6cm]
+                \node[dot, label={[vlabel]above:$a$}] (cA) at (0, 3.8) {};
+                \node[dot, label={[vlabel]below:$b$}] (cB) at (0, 0.4) {};
+
+                \node[dot, label={[vlabel]left:$d$}]  (cD) at (-1.5, 2.1) {};
+                \node[dot, label={[vlabel]above right=-2pt:$g$}] (cG) at (-0.4, 2.1) {};
+                \node[dot, label={[vlabel]above right=-1pt:$e$}] (cE) at (1.0, 3.1) {};
+                \node[dot, label={[vlabel]right:$c$}] (cC) at (1.8, 2.1) {};
+                \node[dot, label={[vlabel]below right=-1pt:$f$}] (cF) at (1.0, 1.1) {};
+
+                \draw<2->[thick, draw=blue!60!black] (cA) -- (cD) node[midway, left=2pt, slabel] {1};
+                \draw<3->[thick, draw=orange!70!black] (cA) -- (cE) node[midway, right=2pt, slabel] {2};
+                \draw<4->[thick, draw=black!75] (cA) -- (cG) node[pos=0.45, right=1pt, slabel] {3};
+                \draw<5->[thick, draw=blue!60!black] (cB) -- (cD) node[midway, left=2pt, slabel] {4};
+                \draw<6->[thick, draw=black!75] (cB) -- (cG) node[pos=0.55, right=3pt, sqlabel] {5};
+                \draw<7->[thick, draw=orange!70!black] (cB) -- (cF) node[midway, right=2pt, slabel] {6};
+                \draw<8->[thick, draw=orange!70!black] (cC) -- (cF) node[midway, right=2pt, slabel] {7};
+                \draw<9->[thick, draw=orange!70!black] (cC) -- (cE) node[midway, pos=0.65, right=6.5pt, sqlabel] {8};
+
+                \node at (0, -0.5) {\large $\Delta(\overline{P})$};
+            \end{scope}
+        \end{tikzpicture}
+    \end{center}
+\end{frame}
+
+\backmatter
+\end{document}

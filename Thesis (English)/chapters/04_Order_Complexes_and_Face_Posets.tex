@@ -1,0 +1,691 @@
+\chapter{Order Complexes and Posets} \label{ch:Order Complexes and Posets}
+
+We now introduce the central concept of an
+\emph{order complex}, a construction that
+associates an abstract simplicial complex with
+any given partially ordered set. Likewise,
+any simplicial complex yields a poset through its
+\emph{face poset}. This elegant duality mirrors in
+some way the interplay between geometric and
+abstract simplicial complexes we explored in the
+previous chapters, thus establishing a rigorous
+bridge between order theory and algebraic topology. \smallskip
+
+By formalizing this correspondence, we essentially
+endow posets with a \emph{topology}. This
+framework then allows us to directly translate topological
+invariants---such as connectedness and homology modules---into
+intrinsic combinatorial properties of the underlying poset,
+and vice versa.
+
+\section{From Posets to Simplicial Complexes and Vice Versa}
+
+\begin{definition}[Order complex]
+    Let $(P, \leq)$ be a partially ordered set.
+    The \emph{order complex} of $P$, denoted by $\Delta(P)$,
+    is the abstract simplicial complex whose vertex set is
+    $P$ and whose simplices are exactly the
+    chains of $P$.
+\end{definition}
+
+\begin{remark}
+    In light of Remark~\ref{rmk:facets_representation},
+    encoding or drawing the order complex of a
+    poset is conceptually straightforward. Since the
+    simplices of an order complex correspond directly
+    to the chains of the underlying poset, the facets
+    of the complex correspond exactly to the
+    \emph{maximal chains} of the poset. Therefore,
+    for computational purposes or to visualize the space,
+    it is entirely sufficient to determine the maximal chains;
+    they act as the maximal building blocks that
+    fully generate the topological structure.
+\end{remark}
+
+\begin{example} \label{ex:square_order_complex}
+    Consider the poset $P = \{a, b, c, d\}$ endowed with
+    the strict order relations $a < c$, $a < d$, $b < c$, and $b < d$, as shown
+    in the Hasse diagram of Figure~\ref{fig:hasse_square}.
+
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=1.5, line join=round, line cap=round]
+
+            % Coordinates
+            \coordinate (A) at (0, 0);
+            \coordinate (B) at (1.5, 0);
+            \coordinate (C) at (0, 1.5);
+            \coordinate (D) at (1.5, 1.5);
+
+            % Edges
+            \draw[thick] (A) -- (C);
+            \draw[thick] (A) -- (D);
+            \draw[thick] (B) -- (C);
+            \draw[thick] (B) -- (D);
+
+            % Vertices
+            \fill (A) circle (1.5pt) node[below=4pt] {$a$};
+            \fill (B) circle (1.5pt) node[below=4pt] {$b$};
+            \fill (C) circle (1.5pt) node[above=4pt] {$c$};
+            \fill (D) circle (1.5pt) node[above=4pt] {$d$};
+        \end{tikzpicture}
+
+        \caption{The Hasse diagram of the poset $P = \{a, b, c, d\}$.}
+        \label{fig:hasse_square}
+    \end{figure}
+
+    We can now determine the topological structure
+    of the order complex $\Delta(P)$. By definition,
+    the vertices of $\Delta(P)$ coincide precisely
+    with the elements of $P$. To construct the simplices
+    of the complex, we examine the chains of the poset. \smallskip
+
+    In this specific case, the maximal chains are exactly four:
+    \[
+        \text{$a < c$,\, $a < d$,\, $b < c$,\, and $b < d$.}
+    \]
+    These chains correspond directly to the edges:
+    \[
+        \text{$\{a, c\}$, $\{a, d\}$, $\{b, c\}$, and $\{b, d\}$.}
+    \]
+    Geometrically, gluing these four edges at their shared
+    vertices yields precisely a hollow square, as illustrated
+    in Figure~\ref{fig:order_complex_square}.
+
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=2, line join=round, line cap=round, line width=1pt]
+
+            % Coordinates
+            \coordinate (A) at (0, 0);
+            \coordinate (C) at (1, 0);
+            \coordinate (B) at (1, 1);
+            \coordinate (D) at (0, 1);
+
+            % Order complex
+            \draw (A) -- (C) -- (B) -- (D) -- cycle;
+
+            % Vertices
+            \fill (A) circle (1.5pt) node[below left] {$a$};
+            \fill (C) circle (1.5pt) node[below right] {$c$};
+            \fill (B) circle (1.5pt) node[above right] {$b$};
+            \fill (D) circle (1.5pt) node[above left] {$d$};
+
+            % Homeomorphism
+            \draw[<->, >=stealth, thick] (1.25, 0.5) -- (2.2, 0.5);
+
+            % S^1
+            \coordinate (CenterCircle) at (2.9, 0.5);
+            \draw (CenterCircle) circle (0.5);
+        \end{tikzpicture}
+
+        \caption{The geometric realization of the order complex
+            $\Delta(P)$ for the poset $P=\{a, b, c, d\}$,
+            constructed by gluing four edges at their vertices.}
+        \label{fig:order_complex_square}
+    \end{figure}
+\end{example}
+
+\begin{remark}
+    As we saw in Example~\ref{ex:square_order_complex},
+    there are specific cases where the order complex of a
+    poset is homeomorphic to its Hasse diagram.
+    It is worth noting that, in this topological context,
+    we rigorously treat the Hasse diagram as an abstract
+    $1$-dimensional simplicial complex. Consequently,
+    any accidental edge crossings that may appear in
+    planar drawings, such as the one from Figure~\ref{fig:hasse_square},
+    are purely ``graphical artifacts''; topologically,
+    the diagram is assumed to be embedded in a space of
+    sufficiently high dimension to avoid any self-intersections. \smallskip
+
+    Furthermore, since the Hasse diagram
+    represents the covering relations of $P$, it \emph{naturally}
+    embeds as a $1$-dimensional geometric subcomplex within the realization $\norm{\Delta(P)}$. \smallskip
+
+    However, in general, the two structures are topologically distinct. To see why,
+    consider a totally ordered chain of three elements, such as $P = \{a, b, c\}$
+    endowed with the strict relations $a < b < c$. Its order complex
+    $\Delta(P)$ contains the single maximal chain $a < b < c$,
+    which translates exactly into a $2$-simplex.
+
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=1.5, line join=round, line cap=round, line width=1pt]
+
+            % Order complex
+            \coordinate (A1) at (0, 0);
+            \coordinate (B1) at (1.2, 0.65);
+            \coordinate (C1) at (0, 1.3);
+
+            \filldraw[fill=gray!10, draw=black] (A1) -- (B1) -- (C1) -- cycle;
+
+            \fill (A1) circle (1.5pt) node[below] {$a$};
+            \fill (B1) circle (1.5pt) node[right] {$b$};
+            \fill (C1) circle (1.5pt) node[above] {$c$};
+
+            % Not homeomorphic
+            \node at (2.5, 0.65) {\Large $\ncong$};
+
+            % Hasse diagram
+            \coordinate (A2) at (4, 0);
+            \coordinate (B2) at (4, 0.65);
+            \coordinate (C2) at (4, 1.3);
+
+            \draw (A2) -- (B2) -- (C2);
+
+            \fill (A2) circle (1.5pt) node[right=3pt] {$a$};
+            \fill (B2) circle (1.5pt) node[right=3pt] {$b$};
+            \fill (C2) circle (1.5pt) node[right=3pt] {$c$};
+        \end{tikzpicture}
+
+        \caption{A visual comparison between the
+            geometric realization of the order complex
+            $\norm{\Delta(P)}$ (left) and the Hasse diagram
+            (right) for the totally ordered chain $P = \{a, b, c\}$.}
+        \label{fig:hasse_diagram_of_a_2_chain_distinct_from_order_complex}
+    \end{figure}
+
+    Conversely, the Hasse diagram exclusively traces the covering
+    relations $a < b$ and $b < c$. By explicitly
+    omitting the transitive relation $a < c$, it fails to close the loop,
+    forming merely a $1$-dimensional path (i.e., a line segment),
+    as illustrated in Figure~\ref{fig:hasse_diagram_of_a_2_chain_distinct_from_order_complex}.
+    Consequently, the Hasse diagram does not generally coincide \emph{even}
+    with the underlying graph of the order complex, since the latter includes
+    an explicit edge for every transitive relation.
+\end{remark}
+
+In the same spirit as defining the geometric realization
+of an abstract simplicial complex, we now introduce
+a construction that acts as a ``right inverse'' to the operation
+of taking the order complex of a poset.
+Conceptually, this operation can be viewed as a ``poset realization'' of a simplicial complex.
+
+\begin{definition}[Face poset]
+    Let $\KK$ be an abstract simplicial complex.
+    The \emph{face poset} of $\KK$, denoted by $(FP(\KK), \subseteq)$,
+    is the partially ordered set whose elements
+    are the simplices of $\KK$, ordered by standard set inclusion.
+\end{definition}
+
+\begin{proposition} \label{prop:complex_is_homeomorphic_to_the_order_complex_of_its_face_poset}
+    Let $\KK$ be an abstract simplicial complex. Then $\norm{\KK}$
+    is homeomorphic to $\norm{\Delta(FP(\KK))}$ via a piecewise-linear map.
+\end{proposition}
+
+\begin{proof}
+    The order complex $\Delta(FP(\KK))$ has
+    as its vertices the elements of $FP(\KK)$,
+    which are precisely the simplices of $\KK$.
+    By definition, a simplex in $\Delta(FP(\KK))$
+    corresponds to a finite chain of strict
+    inclusions
+    \[ \sigma_0 \subsetneq \sigma_1 \subsetneq \dots \subsetneq \sigma_m \]
+    among the simplices of $\KK$. \smallskip
+
+    To establish the homeomorphism, we construct a map
+    $f \colon \norm{\Delta(FP(\KK))} \to \norm{\KK}$. We
+    begin by defining $f$ on the vertices of $\Delta(FP(\KK))$.
+    For each vertex $\sigma \in FP(\KK)$, we map it to the
+    barycenter $b_\sigma$ of the corresponding geometric
+    simplex in $\norm{\KK}$. If a simplex is generated by
+    the vertices $\{v_0, \dots, v_k\}$, its barycenter is
+    given by $b_\sigma = \frac{1}{k+1} \sum_{i=0}^k v_i$. \smallskip
+
+    Next, we extend $f$ linearly over the simplices. Given
+    any simplex in $\Delta(FP(\KK))$ represented by a chain
+    $C = \{\sigma_0, \sigma_1, \dots, \sigma_m\}$, the
+    corresponding geometric barycenters
+    $b_{\sigma_0}, b_{\sigma_1}, \dots, b_{\sigma_m}$ are
+    affinely independent in $\norm{\KK}$. Therefore, we
+    can linearly extend $f$ to map the abstract simplex
+    $C$ bijectively onto the geometric simplex spanned
+    by $\{b_{\sigma_0}, \dots, b_{\sigma_m}\}$. \smallskip
+
+    Since $f$ is constructed as a piecewise-linear affine
+    map on each closed simplex, it is continuous everywhere.
+    Consequently, $f$ is a global homeomorphism.
+\end{proof}
+
+\begin{remark}
+    The complex $\Delta(FP(\KK))$ is known as the
+    \emph{barycentric subdivision} of $\KK$, which is homeomorphic to
+    $\KK$ as a result of Proposition~\ref{prop:complex_is_homeomorphic_to_the_order_complex_of_its_face_poset}.
+    Geometrically, each abstract face $\{v_0, v_1, \ldots, v_k\}$ (for short, $v_0 v_1 \cdots v_k$)
+    in the poset $FP(\KK)$ corresponds to a newly inserted vertex,
+    positioned exactly at the barycenter of the geometric simplex
+    spanned by $v_0, \dots, v_k$, as illustrated in Figure~\ref{fig:barycentric_subdivision}.
+
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=1.5, line join=round, line cap=round]
+            \tikzset{
+                lbl/.style={font=\scriptsize, inner sep=1.5pt},
+                wlbl/.style={font=\scriptsize, inner sep=1pt, fill=white}
+            }
+
+            % Original complex
+            \begin{scope}[shift={(-2.5, 0)}]
+                % Vertices
+                \coordinate (V0) at (0, 1);
+                \coordinate (V1) at (0, -1);
+                \coordinate (V2) at (-1.5, 0);
+                \coordinate (V3) at (1.5, 0);
+
+                \filldraw[fill=gray!5, draw=black, thick] (V2) -- (V0) -- (V1) -- cycle;
+                \filldraw[fill=gray!5, draw=black, thick] (V0) -- (V3) -- (V1) -- cycle;
+
+                \fill (V0) circle (1.5pt) node[lbl, above=4pt] {$b$};
+                \fill (V1) circle (1.5pt) node[lbl, below=4pt] {$c$};
+                \fill (V2) circle (1.5pt) node[lbl, left=4pt] {$a$};
+                \fill (V3) circle (1.5pt) node[lbl, right=4pt] {$d$};
+
+                \node at (0, -1.5) {$\KK$};
+            \end{scope}
+
+            % Arrow
+            \draw[|->, >=stealth, thick] (-0.5, 0) -- (0.5, 0) node[midway, above] {$\Delta(FP(\cdot))$};
+
+            % Barycentric subdivision
+            \begin{scope}[shift={(2.5, 0)}]
+                % Vertices
+                \coordinate (V0) at (0, 1);
+                \coordinate (V1) at (0, -1);
+                \coordinate (V2) at (-1.5, 0);
+                \coordinate (V3) at (1.5, 0);
+
+                \coordinate (M01) at (0, 0);
+                \coordinate (M02) at (-0.75, 0.5);
+                \coordinate (M12) at (-0.75, -0.5);
+                \coordinate (M03) at (0.75, 0.5);
+                \coordinate (M13) at (0.75, -0.5);
+
+                \coordinate (BL) at (-0.5, 0);
+                \coordinate (BR) at (0.5, 0);
+
+                \filldraw[fill=gray!5, draw=black, thick] (V2) -- (V0) -- (V1) -- cycle;
+                \filldraw[fill=gray!5, draw=black, thick] (V0) -- (V3) -- (V1) -- cycle;
+
+                \draw[thick] (V2) -- (V0) -- (V1) -- cycle;
+                \draw[thick] (V0) -- (V3) -- (V1) -- cycle;
+
+                \draw[thin] (V2) -- (M01);
+                \draw[thin] (V0) -- (M12);
+                \draw[thin] (V1) -- (M02);
+
+                \draw[thin] (V3) -- (M01);
+                \draw[thin] (V0) -- (M13);
+                \draw[thin] (V1) -- (M03);
+
+                \fill (V0) circle (1.5pt) node[lbl, above=4pt, fill=none] {$b$};
+                \fill (V1) circle (1.5pt) node[lbl, below=4pt, fill=none] {$c$};
+                \fill (V2) circle (1.5pt) node[lbl, left=4pt, fill=none] {$a$};
+                \fill (V3) circle (1.5pt) node[lbl, right=4pt, fill=none] {$d$};
+
+                \fill (M02) circle (1.5pt) node[lbl, above left=3pt, fill=none] {$ab$};
+                \fill (M12) circle (1.5pt) node[lbl, below left=3pt, fill=none] {$ac$};
+                \fill (M03) circle (1.5pt) node[lbl, above right=3pt, fill=none] {$bd$};
+                \fill (M13) circle (1.5pt) node[lbl, below right=3pt, fill=none] {$cd$};
+
+                \fill (M01) circle (1.5pt) node[wlbl, above right=3pt, fill=none] {$bc$};
+
+                \fill (BL) circle (1.5pt) node[wlbl, shift={(-12pt, 6pt)}, fill=none] {$abc$};
+                \fill (BR) circle (1.5pt) node[wlbl, shift={(12pt, 6pt)}, fill=none] {$bcd$};
+
+                \node at (0, -1.5) {$\Delta(FP(\KK))$};
+            \end{scope}
+        \end{tikzpicture}
+
+        \caption{A simplicial complex $\KK$ formed by two glued
+            $2$-simplices (left) and its barycentric subdivision $\Delta(FP(\KK))$ (right).}
+        \label{fig:barycentric_subdivision}
+    \end{figure}
+\end{remark}
+
+\section{Poset Topology and Reduction to the Proper Part}
+
+Associating a poset with its order complex
+\emph{naturally} yields a topology, called the \emph{poset topology}:
+
+\begin{definition}[Poset topology]
+    Let $(P, \leq)$ be a partially ordered set.
+    The \emph{poset topology} of $P$ is defined
+    as the weak topology of the geometric
+    realization of its order complex $\norm{\Delta(P)}$.
+\end{definition}
+
+\begin{convention}
+    Throughout the remainder
+    of this work, by a standard abuse of notation also seen
+    in \cite{wachs2006posettopology}, any topological
+    property or algebraic invariant attributed directly
+    to a poset $P$ is understood to refer to its poset
+    topology, namely to its geometric realization $\norm{\Delta(P)}$. \smallskip
+
+    For instance, writing $H_2(P; \CC) \cong \CC^2$
+    implicitly means $H_2(\norm{\Delta(P)}; \CC) \cong \CC^2$.
+\end{convention}
+
+\begin{remark}
+    Note that a poset $P$ and its dual
+    $P^*$ share the exact same poset topology.
+    Indeed, the chains of $P$ and $P^*$ consist
+    of the exact same elements, traversed in opposite orders. \smallskip
+
+    Since a simplex in the order complex is
+    determined solely by the \emph{unordered} set of elements
+    in a chain, we have an equality of simplicial complexes:
+    \[
+        \Delta(P) = \Delta(P^*).
+    \]
+    Consequently, the geometric realizations of $P$ and $P^*$ are
+    \emph{identical}, meaning $\norm{\Delta(P)} = \norm{\Delta(P^*)}$.
+\end{remark}
+
+\begin{remark}
+    Observe that if a poset $P$ possesses
+    a global maximum $\hat{1}$ or a global minimum $\hat{0}$,
+    its poset topology is quite trivial. Indeed, in such cases,
+    every simplex in the order complex $\Delta(P)$ is joined
+    to the vertex corresponding to this global extremum. \smallskip
+
+    Geometrically, this means that the realization $\norm{\Delta(P)}$
+    is a cone with one extremum acting as its apex.
+    Consequently, $P$ is contractible via a deformation retraction onto this apex,
+    yielding trivial reduced homology modules. \smallskip
+
+    This topological behavior motivates the following definition:
+\end{remark}
+
+\begin{definition}[Proper part of a poset]
+    Let $(P, \leq)$ be a partially ordered set.
+    We define its \emph{proper part}, denoted by $\overline{P}$,
+    as the subposet obtained by removing its global maximum $\hat{1}$ and global minimum $\hat{0}$,
+    provided they exist. Formally:
+    \[ \overline{P} = P \setminus \{\hat{0}, \hat{1}\}. \]
+\end{definition}
+
+\begin{remark}
+    Naturally, if the resulting proper part
+    $\overline{P}$ happens to contain a new global maximum or minimum,
+    this stripping process can be applied iteratively.
+    One can repeatedly extract the ``proper part''
+    until the remaining subposet lacks any unique top or bottom element,
+    isolating the topologically non-trivial core of the original poset.
+\end{remark}
+
+\begin{example}[Boolean algebras and spheres]
+    Let $B_n$ be the Boolean algebra
+    of all subsets of $\{1, \ldots, n\}$
+    ordered by inclusion. We denote by
+    $\overline{B}_n = B_n \setminus \{\emptyset, \{1, \ldots, n\}\}$
+    its proper part. \smallskip
+
+    The order complex $\Delta(\overline{B}_n)$
+    turns out to be homeomorphic to an $(n-2)$-dimensional sphere:
+    \[
+        \Delta(\overline{B}_n) \cong S^{n-2}.
+    \]
+    To see why, observe that $B_n \setminus \{\emptyset\}$
+    can be \emph{naturally} thought of as the face poset
+    of the $(n-1)$-simplex. By additionally removing the unique
+    maximal element $\{1, \ldots, n\}$, we are topologically
+    removing the solid interior volume of the simplex,
+    thus leaving only its outer boundary, $\partial \Delta^{n-1}$, which
+    is homeomorphic to $S^{n-2}$, as illustrated for
+    $n=3$ and $n=4$ in Figure~\ref{fig:barycentric_subdivision_boolean_algebra_1}
+    and Figure~\ref{fig:barycentric_subdivision_boolean_algebra_2}.
+
+    % S^1
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=1.5, line join=round, line cap=round]
+            \tikzset{
+                lbl/.style={font=\scriptsize, inner sep=1.5pt},
+                wlbl/.style={font=\scriptsize, inner sep=1pt, fill=white}
+            }
+
+            % B3
+            \begin{scope}[shift={(-2.5, 0)}]
+                \coordinate (N1) at (-1, 0);
+                \coordinate (N2) at (0, 0);
+                \coordinate (N3) at (1, 0);
+
+                \coordinate (N12) at (-1, 1.5);
+                \coordinate (N13) at (0, 1.5);
+                \coordinate (N23) at (1, 1.5);
+
+                \draw[thick] (N1) -- (N12); \draw[thick] (N1) -- (N13);
+                \draw[thick] (N2) -- (N12); \draw[thick] (N2) -- (N23);
+                \draw[thick] (N3) -- (N13); \draw[thick] (N3) -- (N23);
+
+                \fill (N1) circle (1.5pt) node[lbl, below=4pt] {$1$};
+                \fill (N2) circle (1.5pt) node[lbl, below=4pt] {$2$};
+                \fill (N3) circle (1.5pt) node[lbl, below=4pt] {$3$};
+
+                \fill (N12) circle (1.5pt) node[lbl, above=4pt] {$12$};
+                \fill (N13) circle (1.5pt) node[lbl, above=4pt] {$13$};
+                \fill (N23) circle (1.5pt) node[lbl, above=4pt] {$23$};
+
+                \node at (0, -1) {$\overline{B}_3$};
+            \end{scope}
+
+            % Subdivision
+            \begin{scope}[shift={(2.5, 0.25)}]
+                \coordinate (V1) at (0, 1.25);
+                \coordinate (V2) at (-1.25, -0.5);
+                \coordinate (V3) at (1.25, -0.5);
+
+                \coordinate (M12) at (-0.625, 0.375);
+                \coordinate (M13) at (0.625, 0.375);
+                \coordinate (M23) at (0, -0.5);
+
+                \draw[thick] (V1) -- (M12) -- (V2) -- (M23) -- (V3) -- (M13) -- cycle;
+
+                \fill (V1) circle (1.5pt) node[lbl, above=4pt] {$1$};
+                \fill (V2) circle (1.5pt) node[lbl, left=4pt] {$2$};
+                \fill (V3) circle (1.5pt) node[lbl, right=4pt] {$3$};
+
+                \fill (M12) circle (1.5pt) node[lbl, above left=2pt] {$12$};
+                \fill (M13) circle (1.5pt) node[lbl, above right=2pt] {$13$};
+                \fill (M23) circle (1.5pt) node[lbl, below=4pt] {$23$};
+
+                \node at (0, -1.25) {$\Delta(\overline{B}_3) \cong S^1$};
+            \end{scope}
+        \end{tikzpicture}
+
+        \caption{The reduced Boolean algebra
+            $\overline{B}_3$ (left) and its order complex (right).}
+        \label{fig:barycentric_subdivision_boolean_algebra_1}
+    \end{figure}
+
+    % S^2
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=1, line join=round, line cap=round]
+            \tikzset{
+                lbl/.style={font=\scriptsize, inner sep=1.5pt},
+                wlbl/.style={font=\scriptsize, inner sep=1pt, fill=white}
+            }
+
+            % B4
+            \begin{scope}[shift={(-3, 0)}]
+                \coordinate (N1) at (-1.8, -1); \coordinate (N2) at (-0.6, -1);
+                \coordinate (N3) at (0.6, -1);  \coordinate (N4) at (1.8, -1);
+
+                \coordinate (N12) at (-3, 1); \coordinate (N13) at (-1.8, 1);
+                \coordinate (N14) at (-0.6, 1); \coordinate (N23) at (0.6, 1);
+                \coordinate (N24) at (1.8, 1); \coordinate (N34) at (3, 1);
+
+                \coordinate (N123) at (-1.8, 3); \coordinate (N124) at (-0.6, 3);
+                \coordinate (N134) at (0.6, 3);  \coordinate (N234) at (1.8, 3);
+
+                \draw[semithick, black!70] (N1)--(N12); \draw[semithick, black!70] (N1)--(N13); \draw[semithick, black!70] (N1)--(N14);
+                \draw[semithick, black!70] (N2)--(N12); \draw[semithick, black!70] (N2)--(N23); \draw[semithick, black!70] (N2)--(N24);
+                \draw[semithick, black!70] (N3)--(N13); \draw[semithick, black!70] (N3)--(N23); \draw[semithick, black!70] (N3)--(N34);
+                \draw[semithick, black!70] (N4)--(N14); \draw[semithick, black!70] (N4)--(N24); \draw[semithick, black!70] (N4)--(N34);
+
+                \draw[semithick, black!70] (N12)--(N123); \draw[semithick, black!70] (N12)--(N124);
+                \draw[semithick, black!70] (N13)--(N123); \draw[semithick, black!70] (N13)--(N134);
+                \draw[semithick, black!70] (N14)--(N124); \draw[semithick, black!70] (N14)--(N134);
+                \draw[semithick, black!70] (N23)--(N123); \draw[semithick, black!70] (N23)--(N234);
+                \draw[semithick, black!70] (N24)--(N124); \draw[semithick, black!70] (N24)--(N234);
+                \draw[semithick, black!70] (N34)--(N134); \draw[semithick, black!70] (N34)--(N234);
+
+                % Vertices and labels
+                \foreach \P/\T in {N1/1, N2/2, N3/3, N4/4} \fill (\P) circle (1.5pt) node[lbl, below=3pt] {$\T$};
+                \foreach \P/\T in {N12/12, N13/13, N14/14, N23/23, N24/24, N34/34} \fill (\P) circle (1.5pt) node[wlbl, right=2pt] {$\T$};
+                \foreach \P/\T in {N123/123, N124/124, N134/134, N234/234} \fill (\P) circle (1.5pt) node[lbl, above=3pt] {$\T$};
+
+                \node at (0, -1.85) {$\overline{B}_4$};
+            \end{scope}
+
+            % Subdivision
+            \begin{scope}[shift={(4, 1)}]
+                \coordinate (V1) at (0, 2);
+                \coordinate (V2) at (-2, 0.5);
+                \coordinate (V3) at (2, 0.5);
+                \coordinate (V4) at (0, -2);
+
+                \coordinate (M12) at (-1, 1.25); \coordinate (M13) at (1, 1.25);
+                \coordinate (M14) at (0, 0);     \coordinate (M24) at (-1, -0.75);
+                \coordinate (M34) at (1, -0.75); \coordinate (M23) at (0, 0.5);
+
+                \coordinate (F124) at (-0.66, 0.16);
+                \coordinate (F134) at (0.66, 0.16);
+                \coordinate (F123) at (0, 1);
+                \coordinate (F234) at (0, -0.33);
+
+                \draw[dashed, black] (V2) -- (V3);
+                \draw[dashed, black] (V1) -- (M23) -- (V2); \draw[dashed, gray] (V3) -- (M23);
+                \draw[dashed, black] (V4) -- (M23);
+                \draw[dashed, black] (F123) -- (V1); \draw[dashed, black] (F123) -- (V2); \draw[dashed, black] (F123) -- (V3);
+                \draw[dashed, black] (F123) -- (M12); \draw[dashed, black] (F123) -- (M13); \draw[dashed, black] (F123) -- (M23);
+                \draw[dashed, black] (F234) -- (V2); \draw[dashed, black] (F234) -- (V3); \draw[dashed, black] (F234) -- (V4);
+                \draw[dashed, black] (F234) -- (M24); \draw[dashed, black] (F234) -- (M34); \draw[dashed, black] (F234) -- (M23);
+
+                \filldraw[fill=gray!10, fill opacity=0.9, draw=black, thick] (V1) -- (V2) -- (V4) -- (V3) -- cycle;
+                \draw[thick] (V1) -- (V4);
+
+                \draw[thin] (F124) -- (V1); \draw[thin] (F124) -- (V2); \draw[thin] (F124) -- (V4);
+                \draw[thin] (F124) -- (M12); \draw[thin] (F124) -- (M24); \draw[thin] (F124) -- (M14);
+
+                \draw[thin] (F134) -- (V1); \draw[thin] (F134) -- (V3); \draw[thin] (F134) -- (V4);
+                \draw[thin] (F134) -- (M13); \draw[thin] (F134) -- (M34); \draw[thin] (F134) -- (M14);
+
+                \foreach \P in {V1, V2, V3, V4, M12, M13, M14, M24, M34, F124, F134} \fill (\P) circle (1.5pt);
+
+                \node[lbl, above=3pt, fill=none] at (V1) {$1$};
+                \node[lbl, left=3pt, fill=none] at (V2) {$2$};
+                \node[lbl, right=3pt, fill=none] at (V3) {$3$};
+                \node[lbl, below=3pt, fill=none] at (V4) {$4$};
+
+                \node[wlbl, above left=2pt, fill=none] at (M12) {$12$};
+                \node[wlbl, above right=2pt, fill=none] at (M13) {$13$};
+                \node[wlbl, left=3pt, fill=none] at (M24) {$24$};
+                \node[wlbl, right=3pt, fill=none] at (M34) {$34$};
+                \node[wlbl, below right=1pt, fill=none] at (M14) {$14$};
+
+                \node[wlbl, fill=none] at ($(F124) + (-10pt, -3.5pt)$) {$124$};
+                \node[wlbl, fill=none] at ($(F134) + (10pt, -3.5pt)$) {$134$};
+
+                \node at (0, -2.85) {$\Delta(\overline{B}_4) \cong S^2$};
+            \end{scope}
+        \end{tikzpicture}
+        \caption{The reduced Boolean algebra
+            $\overline{B}_4$ (left) and its order complex (right).}
+        \label{fig:barycentric_subdivision_boolean_algebra_2}
+    \end{figure}
+\end{example}
+
+\section{Canonical Orientation and Poset Homology}
+
+As established in the foundations of simplicial homology,
+defining the boundary maps of a generic abstract
+simplicial complex requires an orientation,
+which typically involves making an arbitrary choice
+to order the global vertex set. \smallskip
+
+However, the order complex $\Delta(P)$ of a poset
+stands out precisely because it avoids this arbitrariness:
+it is endowed with an intrinsic orientation.
+
+Since the vertices of $\Delta(P)$ are the elements of $P$,
+and every simplex is by definition a totally ordered chain,
+the poset's structure already dictates an internal ordering
+of every single face. This remarkable fact leads
+directly to the following definition:
+
+\begin{definition}[Canonical orientation of the order complex]
+    Let $(P, \leq)$ be a partially ordered set
+    and $\Delta(P)$ its order complex. The \emph{canonical orientation}
+    of $\Delta(P)$ is the \emph{natural} orientation induced
+    directly by the partial order of $P$. \smallskip
+
+    Specifically, any $k$-simplex $\{x_0, x_1, \dots, x_k\}$
+    in $\Delta(P)$ naturally inherits the total order of its vertices
+    from the unique strict chain $x_{i_0} < x_{i_1} < \dots < x_{i_k}$
+    that generates it in the underlying poset $P$.
+\end{definition}
+
+\begin{convention}
+    We will always implicitly assume the canonical
+    orientation in the computation of homology modules of posets.
+\end{convention}
+
+\begin{example}
+    Building upon Example~\ref{ex:square_order_complex},
+    consider again the poset $P = \{a, b, c, d\}$ defined by
+    the strict covering relations $a < c$, $a < d$, $b < c$, and $b < d$. \smallskip
+
+    These relations canonically dictate the orientation
+    of the edges in its order complex $\Delta(P)$.
+    Since the edges correspond exactly to these strict inclusions,
+    the canonical orientation naturally directs them from
+    the minimal elements ($a, b$) toward the maximal elements
+    ($c, d$), without the need for any arbitrary vertex labeling,
+    as illustrated in Figure~\ref{fig:order_complex_square_oriented}.
+
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[scale=2, line join=round, line cap=round, line width=1pt]
+
+            \coordinate (A) at (0, 0); % a
+            \coordinate (C) at (1, 0); % c
+            \coordinate (B) at (1, 1); % b
+            \coordinate (D) at (0, 1); % d
+
+            \tikzset{
+                bigarrow/.style={->, >={Stealth[length=8pt, width=6pt]}, thick, shorten >= 3pt}
+            }
+
+            \draw[bigarrow] (A) -- (C); % a < c
+            \draw[bigarrow] (A) -- (D); % a < d
+            \draw[bigarrow] (B) -- (C); % b < c
+            \draw[bigarrow] (B) -- (D); % b < d
+
+            \fill (A) circle (1.5pt) node[below left=2pt] {$a$};
+            \fill (C) circle (1.5pt) node[below right=2pt] {$c$};
+            \fill (B) circle (1.5pt) node[above right=2pt] {$b$};
+            \fill (D) circle (1.5pt) node[above left=2pt] {$d$};
+
+        \end{tikzpicture}
+        \caption{The order complex $\Delta(P)$ endowed
+            with its canonical orientation. The
+            edges are naturally directed from the sources ($a, b$)
+            to the sinks ($c, d$), mirroring the strict inequalities of the underlying poset.}
+        \label{fig:order_complex_square_oriented}
+    \end{figure}
+
+    Since the geometric realization $\norm{\Delta(P)}$ is homeomorphic
+    to the circle $S^1$, the simplicial homology groups of $P$
+    with integer coefficients vanish in all degrees except for $n=0$ and $n=1$.
+    Specifically, we have:
+    \[
+        H_0(P; \ZZ) \cong H_1(P; \ZZ) \cong \ZZ.
+    \]
+    The canonical orientation established above provides
+    the precise algebraic requirements needed to explicitly compute
+    these homology groups through the straightforward use of linear algebra.
+\end{example}
